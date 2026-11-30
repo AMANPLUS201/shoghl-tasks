@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:local_notifier/local_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
@@ -33,7 +32,7 @@ Future<void> schedule(Item i) async {
   await plugin.cancel(i.id);
   if (i.done || i.at.isBefore(DateTime.now())) return;
   await plugin.zonedSchedule(
-    i.id, i.head, i.body, tz.TZDateTime.from(i.at, tz.local),
+    i.id, i.head, i.body, tz.TZDateTime.from(i.at, tz.UTC),
     NotificationDetails(
       android: AndroidNotificationDetails('alarm_ch', 'تنبيهات المهام',
           importance: Importance.max,
@@ -56,7 +55,6 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (android) {
     tz.initializeTimeZones();
-    tz.setLocalLocation(tz.getLocation(await FlutterTimezone.getLocalTimezone()));
     await plugin.initialize(const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')));
     final a = plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     await a?.requestNotificationsPermission();
